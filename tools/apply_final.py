@@ -68,6 +68,7 @@ def main(proj, src, out):
             if i in uni12: ko = uni12[i]
             for old, new in unify12.PHRASES: ko = replace_term2(ko, old, new)
             ko = unify12.PLATE[0].sub(unify12.PLATE[1], ko)
+        ko = re.sub(r'(?:마력 )?회복 물약' if re.search(r'(?i)rejuv', en) else r'마력 회복 물약', '마력 물약', ko)   # 12-19 하스피 «마력 물약» (두 편)
         ko = josa_rules(i, ko)
         if ko != k0: changed += 1
         res.append((i, en, ko))
