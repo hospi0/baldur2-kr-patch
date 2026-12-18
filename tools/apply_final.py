@@ -39,6 +39,12 @@ def josa_rules(i, ko):
     ko = ko.replace('저장 데이터 %d을(를)', '저장 데이터 %d번을').replace('플레이어 %d을(를) ', '플레이어 %d ')
     ko = ko.replace('\x85', '...')
     return ko
+# 12-19 하스피 «헤, 이런건 일본식 — 진중한 분위기·바바리안 성격과 안 어울림» → 우리말 감탄사로
+TONE_FIX = [('헤, 도시에 도착할 때까지는 흥분할 일이 없을 줄 알았는데.', '허, 도시에 닿을 때까지는 별일 없을 줄 알았더니.'),
+            ('헤. 아니, 카른이 아니다.', '흐흐. 아니, 카른이 아니다.'), ('헤. 헤헤. 헤, 헤헤헤!!!', '흐. 흐흐. 흐, 흐하하하!!!'),
+            ('호오, 호오, 호오.', '이런, 이런, 이런.'),
+            ('에게! 헤.', '에게! 흐흐.'), ('했지, 헤.', '했지, 흐흐.'), ('했겠지. 헤.', '했겠지. 흐흐.')]
+
 def main(proj, src, out):
     rows = [l.split('\t') for l in open(src, encoding='utf-8').read().split('\n')[1:] if l]
     fix = {}
@@ -69,6 +75,7 @@ def main(proj, src, out):
             for old, new in unify12.PHRASES: ko = replace_term2(ko, old, new)
             ko = unify12.PLATE[0].sub(unify12.PLATE[1], ko)
         ko = re.sub(r'(?:마력 )?회복 물약' if re.search(r'(?i)rejuv', en) else r'마력 회복 물약', '마력 물약', ko)   # 12-19 하스피 «마력 물약» (두 편)
+        for a, b in TONE_FIX: ko = ko.replace(a, b)
         ko = josa_rules(i, ko)
         if ko != k0: changed += 1
         res.append((i, en, ko))
